@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Hora e Data</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background-color: #000;
+            color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            width: 100vw;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* ANIMAÇÃO DE IMAGENS NO FUNDO */
+        .fundo-animado {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            filter: brightness(40%); /* Deixa imagem escura pra letra brilhar */
+            transition: background-image 1.5s ease-in-out;
+        }
+
+        .container {
+            position: relative;
+            z-index: 2; /* Deixa a hora por cima das imagens */
+            text-align: center;
+            padding: 30px;
+            width: 100%;
+        }
+
+        /* HORA BEM GRANDE */
+        .hora {
+            font-size: 90px;
+            font-weight: bold;
+            color: #27ae60;
+            margin-bottom: 20px;
+            text-shadow: 0 0 15px rgba(0,0,0,0.8), 0 0 25px rgba(39, 174, 96, 0.6);
+        }
+
+        /* DATA GRANDE E VISÍVEL */
+        .data {
+            font-size: 35px;
+            font-weight: 600;
+            color: #ffffff;
+            margin-bottom: 10px;
+            text-shadow: 0 0 10px #000000;
+        }
+
+        .dia-semana {
+            font-size: 28px;
+            color: #f39c12;
+            font-weight: normal;
+            text-shadow: 0 0 10px #000000;
+        }
+
+        /* TELA CHEIA NO CELULAR */
+        @media (max-width: 480px) {
+            .hora { font-size: 70px; }
+            .data { font-size: 28px; }
+            .dia-semana { font-size: 22px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- FUNDO COM ANIMAÇÃO DE IMAGENS -->
+    <div class="fundo-animado" id="fundo"></div>
+
+    <div class="container">
+        <div class="hora" id="mostraHora">00:00:00</div>
+        <div class="data" id="mostraData">00/00/0000</div>
+        <div class="dia-semana" id="mostraDia">---------</div>
+    </div>
+
+
+    <script>
+        // Nomes dos dias da semana
+        const diasSemana = [
+            'Domingo', 'Segunda-feira', 'Terça-feira', 'Quarta-feira', 
+            'Quinta-feira', 'Sexta-feira', 'Sábado'
+        ];
+
+        // Nomes dos meses
+        const meses = [
+            'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
+            'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'
+        ];
+
+        // LISTA COM VÁRIOS TIPOS DE IMAGENS PARA TROCAR
+        const imagens = [
+            'https://picsum.photos/id/10/1200/2000',  // Mar
+            'https://picsum.photos/id/23/1200/2000',  // Montanha
+            'https://picsum.photos/id/40/1200/2000',  // Céu
+            'https://picsum.photos/id/65/1200/2000',  // Floresta
+            'https://picsum.photos/id/96/1200/2000',  // Estrada
+            'https://picsum.photos/id/128/1200/2000', // Cidade
+            'https://picsum.photos/id/143/1200/2000', // Campo
+            'https://picsum.photos/id/171/1200/2000', // Árvore
+            'https://picsum.photos/id/224/1200/2000', // Lua
+            'https://picsum.photos/id/247/1200/2000', // Rio
+            'https://picsum.photos/id/312/1200/2000', // Flor
+            'https://picsum.photos/id/342/1200/2000', // Sol
+            'https://picsum.photos/id/364/1200/2000', // Praia
+            'https://picsum.photos/id/433/1200/2000', // Cachoeira
+            'https://picsum.photos/id/452/1200/2000', // Estrada de terra
+            'https://picsum.photos/id/494/1200/2000', // Animais
+            'https://picsum.photos/id/547/1200/2000', // Agricultura
+            'https://picsum.photos/id/593/1200/2000', // Pôr do sol
+            'https://picsum.photos/id/610/1200/2000', // Noite estrelada
+            'https://picsum.photos/id/662/1200/2000'  // Natureza
+        ];
+
+        let indiceImagem = 0;
+        const fundo = document.getElementById('fundo');
+
+        // Função para trocar imagem do fundo
+        function trocarImagem() {
+            fundo.style.backgroundImage = `url('${imagens[indiceImagem]}')`;
+            indiceImagem++;
+            if (indiceImagem >= imagens.length) indiceImagem = 0;
+        }
+
+        // Atualiza hora e data
+        function atualizarTudo() {
+            const agora = new Date();
+
+            // Pegar Hora, Minuto, Segundo
+            let hora = agora.getHours().toString().padStart(2, '0');
+            let minuto = agora.getMinutes().toString().padStart(2, '0');
+            let segundo = agora.getSeconds().toString().padStart(2, '0');
+
+            // Pegar Data
+            let dia = agora.getDate().toString().padStart(2, '0');
+            let mes = agora.getMonth();
+            let ano = agora.getFullYear();
+            let diaSemana = agora.getDay();
+
+            // Mostrar na tela
+            document.getElementById('mostraHora').textContent = `${hora}:${minuto}:${segundo}`;
+            document.getElementById('mostraData').textContent = `${dia} de ${meses[mes]} de ${ano}`;
+            document.getElementById('mostraDia').textContent = diasSemana[diaSemana];
+        }
+
+        // INICIAR TUDO
+        atualizarTudo();
+        trocarImagem();
+
+        // Atualiza hora a cada 1 segundo
+        setInterval(atualizarTudo, 1000);
+        // Troca imagem a cada 5 segundos
+        setInterval(trocarImagem, 5000);
+
+        // Deixa em tela cheia
+        document.documentElement.requestFullscreen();
+    </script>
+
+</body>
+</html>
